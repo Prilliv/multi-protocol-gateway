@@ -1,0 +1,20 @@
+// Unified Data Model - single source of truth for all protocols
+Group:Number:AVG Unified_Temperature "Unified Temperature [%.1f °C]" <temperature> (AllDevices)
+Number Unified_Temp_MQTT "Temp from MQTT" (Unified_Temperature)
+Number Unified_Temp_Zigbee "Temp from Zigbee" (Unified_Temperature)
+
+Group:Switch:OR(ON,OFF) Unified_Motion "Unified Motion" <motion> (AllDevices)
+Switch Unified_Motion_MQTT "Motion MQTT" (Unified_Motion)
+
+Switch Unified_Light "Unified Light" <light> (AllDevices)
+Number Unified_Light_Brightness "Unified Brightness" <slider> (AllDevices)
+
+Switch Unified_Switch "Unified Switch" <switch> (AllDevices)
+
+Group AllDevices "All Devices" <group>
+Group MQTT_Devices "MQTT Devices" <mqtt> (AllDevices)
+Group Zigbee_Devices "Zigbee Devices" <zigbee> (AllDevices)
+
+// Status
+String Protocol_Bridge_Status "Bridge Status" <status>
+DateTime Last_Sync "Last Sync" <time>

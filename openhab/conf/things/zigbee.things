@@ -1,0 +1,52 @@
+// Zigbee devices emulated via MQTT topics (Zigbee2MQTT-like approach)
+// In production replace with real Zigbee Binding + coordinator
+
+Bridge mqtt:broker:zigbee_emulated "Zigbee Emulated Bridge" [ 
+    host="mosquitto", 
+    port=1883, 
+    secure=false,
+    qos=1,
+    clientID="openhab-zigbee-bridge"
+] {
+    Thing topic zigbee_light "Zigbee Light" @ "Zigbee" [
+        availabilityTopic="zigbee/light/availability",
+        payloadAvailable="online"
+    ] {
+        Channels:
+            Type switch : switch "Power" [ 
+                stateTopic="zigbee/light/state", 
+                commandTopic="zigbee/light/set",
+                on="ON", 
+                off="OFF",
+                qos=1
+            ]
+            Type number : brightness "Brightness" [ 
+                stateTopic="zigbee/light/brightness", 
+                commandTopic="zigbee/light/brightness/set",
+                min=0, 
+                max=100
+            ]
+    }
+
+    Thing topic zigbee_switch "Zigbee Switch" @ "Zigbee" {
+        Channels:
+            Type switch : switch "Switch" [ 
+                stateTopic="zigbee/switch/state", 
+                commandTopic="zigbee/switch/set",
+                on="ON", 
+                off="OFF"
+            ]
+    }
+
+    Thing topic zigbee_temp "Zigbee Temperature" @ "Zigbee" {
+        Channels:
+            Type number : temperature "Temperature" [ 
+                stateTopic="zigbee/temp/value", 
+                transformationPattern="JSONPATH:$.temperature"
+            ]
+            Type number : linkquality "Link Quality" [ 
+                stateTopic="zigbee/temp/linkquality", 
+                transformationPattern="JSONPATH:$.linkquality"
+            ]
+    }
+}

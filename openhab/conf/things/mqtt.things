@@ -1,0 +1,46 @@
+Bridge mqtt:broker:mosquitto "Mosquitto Broker" [ 
+    host="mosquitto", 
+    port=1883, 
+    secure=false,
+    qos=1,
+    retain=false,
+    keep_alive_time=60,
+    reconnect_time=10000
+] {
+    Thing topic mqtt_temp "MQTT Temperature Sensor" @ "MQTT" [
+        availabilityTopic="mqtt/sensors/temp/availability",
+        payloadAvailable="online",
+        payloadNotAvailable="offline"
+    ] {
+        Channels:
+            Type number : temperature "Temperature" [ 
+                stateTopic="mqtt/sensors/temp", 
+                commandTopic="mqtt/sensors/temp/set",
+                transformationPattern="JSONPATH:$.value",
+                qos=1
+            ]
+            Type number : battery "Battery" [ 
+                stateTopic="mqtt/sensors/temp/battery", 
+                transformationPattern="JSONPATH:$.value"
+            ]
+    }
+
+    Thing topic mqtt_humidity "MQTT Humidity Sensor" @ "MQTT" {
+        Channels:
+            Type number : humidity "Humidity" [ 
+                stateTopic="mqtt/sensors/humidity", 
+                transformationPattern="JSONPATH:$.value",
+                qos=1
+            ]
+    }
+
+    Thing topic mqtt_motion "MQTT Motion Sensor" @ "MQTT" {
+        Channels:
+            Type switch : motion "Motion" [ 
+                stateTopic="mqtt/sensors/motion", 
+                on="ON", 
+                off="OFF",
+                qos=1
+            ]
+    }
+}

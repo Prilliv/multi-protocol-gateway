@@ -1,0 +1,34 @@
+sitemap unified label="Multi-Protocol Gateway" {
+    Frame label="Unified Dashboard" {
+        Text item=Unified_Temperature
+        Text item=Unified_Motion
+        Switch item=Unified_Light
+        Slider item=Unified_Light_Brightness minValue=0 maxValue=100
+        Switch item=Unified_Switch
+        Text item=Protocol_Bridge_Status
+        Text item=Last_Sync
+    }
+    
+    Frame label="MQTT Devices" {
+        Text item=MQTT_Temperature
+        Text item=MQTT_Humidity
+        Switch item=MQTT_Motion
+        Text item=MQTT_Temp_Battery
+    }
+    
+    Frame label="Zigbee Devices" {
+        Switch item=Zigbee_Light
+        Slider item=Zigbee_Light_Brightness
+        Switch item=Zigbee_Switch
+        Text item=Zigbee_Temperature
+        Text item=Zigbee_LinkQuality
+        Switch item=Zigbee_PairMode
+        Text item=Zigbee_Coordinator_Status
+    }
+    
+    Frame label="Groups" {
+        Group item=AllDevices
+        Group item=MQTT_Devices
+        Group item=Zigbee_Devices
+    }
+}

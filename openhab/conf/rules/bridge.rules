@@ -1,0 +1,94 @@
+import org.openhab.core.model.script.ScriptServiceUtil
+
+// Protocol Bridge Rules
+// Automatic synchronization between MQTT and Zigbee protocols
+
+rule "Sync MQTT Temperature to Unified"
+when
+    Item MQTT_Temperature changed
+then
+    Unified_Temp_MQTT.postUpdate(MQTT_Temperature.state)
+    Last_Sync.postUpdate(new DateTimeType())
+    Protocol_Bridge_Status.postUpdate("Synced MQTT Temp")
+end
+
+rule "Sync Zigbee Temperature to Unified"
+when
+    Item Zigbee_Temperature changed
+then
+    Unified_Temp_Zigbee.postUpdate(Zigbee_Temperature.state)
+    Last_Sync.postUpdate(new DateTimeType())
+end
+
+rule "Sync Unified Light to Zigbee"
+when
+    Item Unified_Light received command
+then
+    Zigbee_Light.sendCommand(receivedCommand)
+    logInfo("Bridge", "Synced Unified Light → Zigbee: " + receivedCommand)
+end
+
+rule "Sync Zigbee Light to Unified"
+when
+    Item Zigbee_Light changed
+then
+    Unified_Light.postUpdate(Zigbee_Light.state)
+end
+
+rule "Cross-protocol Automation: Motion → Light"
+when
+    Item MQTT_Motion changed to ON
+then
+    if (Unified_Light.state != ON) {
+        Unified_Light.sendCommand(ON)
+        Zigbee_Light_Brightness.sendCommand(80)
+        logInfo("Automation", "Motion detected via MQTT → turned on Zigbee Light")
+    }
+end
+
+rule "Cross-protocol: Zigbee Switch controls MQTT simulation"
+when
+    Item Zigbee_Switch received command
+then
+    if (receivedCommand == ON) {
+        MQTT_Motion.sendCommand(ON)
+    } else {
+        MQTT_Motion.sendCommand(OFF)
+    }
+end
+
+rule "Zigbee Pairing Workflow"
+when
+    Item Zigbee_PairMode received command ON
+then
+    Zigbee_Coordinator_Status.postUpdate("PAIRING")
+    logInfo("Zigbee", "Pairing mode activated")
+    createTimer(now.plusSeconds(30), [|
+        Zigbee_PairMode.sendCommand(OFF)
+        Zigbee_Coordinator_Status.postUpdate("ONLINE")
+        logInfo("Zigbee", "Pairing window closed")
+    ])
+end
+
+rule "Error Handling - Reconnection Status"
+when
+    System started or
+    Item Zigbee_Coordinator_Status changed
+then
+    if (Zigbee_Coordinator_Status.state == NULL || Zigbee_Coordinator_Status.state == "OFFLINE") {
+        Protocol_Bridge_Status.postUpdate("RECONNECTING")
+        createTimer(now.plusSeconds(10), [|
+            Zigbee_Coordinator_Status.postUpdate("ONLINE")
+            Protocol_Bridge_Status.postUpdate("ONLINE")
+        ])
+    }
+end
+
+rule "Initialize on startup"
+when
+    System started
+then
+    Zigbee_Coordinator_Status.postUpdate("ONLINE")
+    Protocol_Bridge_Status.postUpdate("ONLINE")
+    logInfo("System", "Multi-protocol Gateway started")
+end

@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - iot-net
+
+  openhab:
+    image: openhab/openhab:4.2.0
+    container_name: openhab
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    volumes:
+      - ./openhab/conf:/openhab/conf
+      - ./openhab/userdata:/openhab/userdata
+      - ./openhab/addons:/openhab/addons
+    environment:
+      - OPENHAB_HTTP_PORT=8080
+      - EXTRA_JAVA_OPTS=-Duser.timezone=Europe/Kyiv
+    networks:
+      - iot-net
+
+  mqtt-simulator:
+    image: python:3.11-slim
+    container_name: mqtt-simulator
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./scripts:/scripts
+    working_dir: /scripts
+    command: >
+      bash -c "pip install paho-mqtt && python mqtt_simulator.py"
+    networks:
+      - iot-net
+    restart: unless-stopped
+
+  zigbee-simulator:
+    image: python:3.11-slim
+    container_name: zigbee-simulator
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./scripts:/scripts
+    working_dir: /scripts
+    command: >
+      bash -c "pip install paho-mqtt && python zigbee_simulator.py"
+    networks:
+      - iot-net
+    restart: unless-stopped
+
+networks:
+  iot-net:
+    driver: bridge

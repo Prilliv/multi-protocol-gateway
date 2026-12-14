@@ -1,0 +1,11 @@
+Strategies {
+    everyMinute : "0 * * * * ?"
+    everyChange
+}
+
+Items {
+    * : strategy = everyChange, everyMinute, restoreOnStartup
+    Unified_* : strategy = everyChange, everyMinute
+    MQTT_* : strategy = everyChange
+    Zigbee_* : strategy = everyChange
+}

@@ -1,0 +1,16 @@
+// MQTT Devices
+Number MQTT_Temperature "MQTT Temperature [%.1f °C]" <temperature> { channel="mqtt:topic:mosquitto:mqtt_temp:temperature" }
+Number MQTT_Temp_Battery "MQTT Temp Battery [%d %%]" <battery> { channel="mqtt:topic:mosquitto:mqtt_temp:battery" }
+Number MQTT_Humidity "MQTT Humidity [%.1f %%]" <humidity> { channel="mqtt:topic:mosquitto:mqtt_humidity:humidity" }
+Switch MQTT_Motion "MQTT Motion" <motion> { channel="mqtt:topic:mosquitto:mqtt_motion:motion" }
+
+// Zigbee Devices (emulated)
+Switch Zigbee_Light "Zigbee Light" <light> { channel="mqtt:topic:zigbee_emulated:zigbee_light:switch" }
+Number Zigbee_Light_Brightness "Zigbee Brightness [%d %%]" <slider> { channel="mqtt:topic:zigbee_emulated:zigbee_light:brightness" }
+Switch Zigbee_Switch "Zigbee Switch" <switch> { channel="mqtt:topic:zigbee_emulated:zigbee_switch:switch" }
+Number Zigbee_Temperature "Zigbee Temperature [%.1f °C]" <temperature> { channel="mqtt:topic:zigbee_emulated:zigbee_temp:temperature" }
+Number Zigbee_LinkQuality "Zigbee Link Quality [%d]" <qualityofservice> { channel="mqtt:topic:zigbee_emulated:zigbee_temp:linkquality" }
+
+// Pairing / Coordinator simulation
+Switch Zigbee_PairMode "Zigbee Pairing Mode" <switch>
+String Zigbee_Coordinator_Status "Coordinator Status" <network>

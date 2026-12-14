@@ -1,0 +1,6 @@
+mosquitto/data/
+mosquitto/log/
+openhab/userdata/
+openhab/addons/
+*.log
+.DS_Store
