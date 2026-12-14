@@ -1,6 +1,4 @@
-# Multi-Protocol Gateway — MQTT + Zigbee Bridge
-
-Готове рішення для об'єднання MQTT та Zigbee пристроїв через OpenHAB як центральний hub з єдиним REST API.
+# Multi-Protocol Gateway MQTT + Zigbee Bridge
 
 ## Архітектура
 
@@ -41,33 +39,6 @@ flowchart TB
     Rules --> Persist
     Items --> Persist
 ```
-
-## Швидкий старт
-
-### Вимоги
-- Docker + Docker Compose
-- 2 GB RAM мінімум
-
-### Запуск
-
-```bash
-# Клонувати або розпакувати архів
-cd multi-protocol-gateway
-
-# Створити директорії для даних
-mkdir -p mosquitto/{data,log} openhab/{userdata,addons}
-
-# Запустити
-docker compose up -d
-
-# Перевірити логи
-docker compose logs -f openhab
-```
-
-Через 1-2 хвилини OpenHAB буде доступний:
-- UI: http://localhost:8080
-- Basic UI / Sitemap: http://localhost:8080/basicui/app?sitemap=unified
-- REST API: http://localhost:8080/rest/
 
 ## Протокольна трансформація
 
@@ -119,26 +90,6 @@ http://localhost:8080/rest
 | GET | `/rest/sitemaps/unified` | Sitemap |
 | GET | `/rest/persistence/items/Unified_Temperature` | Історичні дані |
 
-### Приклади
-
-```bash
-# Отримати всі пристрої
-curl http://localhost:8080/rest/items
-
-# Стан температури
-curl http://localhost:8080/rest/items/Unified_Temperature
-
-# Увімкнути світло
-curl -X POST -H "Content-Type: text/plain" \
-  -d "ON" \
-  http://localhost:8080/rest/items/Unified_Light
-
-# Device discovery (Things)
-curl http://localhost:8080/rest/things
-
-# Історія
-curl "http://localhost:8080/rest/persistence/items/Unified_Temperature?serviceId=mapdb"
-```
 
 ### Unified endpoints (через Items)
 Всі пристрої доступні через єдиний набір Items з префіксом `Unified_*`.
@@ -178,18 +129,3 @@ openhab/conf/
 | Light | `zigbee/light/*` | Switch + Brightness |
 | Switch | `zigbee/switch/*` | Switch |
 | Temperature | `zigbee/temp/*` | Number + LinkQuality |
-
-## Розширення до реального Zigbee
-
-Для production замість емуляції:
-
-1. Підключити Zigbee coordinator (CC2531, ConBee, тощо)
-2. Встановити Zigbee Binding в OpenHAB
-3. Замінити `zigbee.things` на реальні Zigbee Things
-4. Rules залишаються без змін (працюють через Items)
-
-Або використати Zigbee2MQTT → MQTT Binding (поточна схема вже сумісна).
-
-## Ліцензія
-
-MIT
